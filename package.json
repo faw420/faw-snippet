@@ -1,0 +1,26 @@
+
+{
+  "name": "faw-snippet",
+  "version": "1.0.0",
+  "description": "WordPress snippet management plugin",
+  "homepage": "https://github.com/faw420/faw-snippet#readme",
+  "bugs": {
+    "url": "https://github.com/faw420/faw-snippet/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/faw420/faw-snippet.git"
+  },
+  "scripts": {
+      "start": "wp-scripts start admin/src/index.js --output-path=admin/build",
+      "build": "wp-scripts build admin/src/index.js --output-path=admin/build"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.0.0"
+  },
+  "dependencies": {
+    "@wordpress/components": "*",
+    "@wordpress/dom-ready": "*",
+    "@wordpress/element": "*"
+  }
+}
