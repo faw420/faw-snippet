@@ -17,5 +17,12 @@ class Faw_Registry
             1,
             []
         );
+        Faw_Snippet_Repository::insert_snippet(
+            'php',
+            'ph',
+            4,
+            1,
+            []
+        );
     }
 }

@@ -34,6 +34,7 @@ require_once FAW_SNIPPET_PATH . 'includes/storage/registry.php';
 require_once FAW_SNIPPET_PATH . 'includes/core/class-faw-runtime-manager.php';
 require_once FAW_SNIPPET_PATH . 'includes/admin/class-faw-admin.php';
 require_once FAW_SNIPPET_PATH . 'includes/api/class-faw-snippet-api.php';
+require_once FAW_SNIPPET_PATH . 'includes/integrations/class-faw-shortcode.php';
 
 
 // Register activation callback.
@@ -52,3 +53,4 @@ function plugin_activated()
 Faw_Runtime_Manager::init();
 Faw_Admin::init();
 Faw_Snippet_API::init();
+Faw_Shortcode::init();

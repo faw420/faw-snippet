@@ -11,6 +11,7 @@ function faw_console_log($data): void
 
 
 require_once FAW_SNIPPET_PATH . 'includes/core/class-faw-active-list-builder.php';
+require_once FAW_SNIPPET_PATH . 'includes/core/class-faw-asset-manager.php';
 
 
 class Faw_Runtime_Manager
@@ -29,6 +30,7 @@ class Faw_Runtime_Manager
         ) {
             return;
         }
-        faw_console_log(Faw_Active_List_Builder::get_active_list());
+        Faw_Active_List_Builder::get_active_list();
+        Faw_Asset_Manager::init();
     }
 }
