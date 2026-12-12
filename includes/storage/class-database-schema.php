@@ -11,6 +11,18 @@ class Faw_Snippet_Types
     const CSS  = 2;
     const JS   = 3;
     const EMBED_PHP = 4;
+
+
+    public static function get_type_string(int $type, bool $ignore_embed = false): ?string
+    {
+        return match ($type) {
+            Faw_Snippet_Types::PHP       => 'php',
+            Faw_Snippet_Types::JS        => 'js',
+            Faw_Snippet_Types::CSS       => 'css',
+            Faw_Snippet_Types::EMBED_PHP => $ignore_embed ? 'php' : 'embed_php',
+            default                     => null,
+        };
+    }
 }
 
 

@@ -1,6 +1,6 @@
 <?php
 
-if (! defined('ABSPATH')) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
@@ -41,7 +41,8 @@ class Faw_Active_List_Builder
         ];
 
         $snippets = Faw_Snippet_Repository::get_all_enabled();
-        if (! is_array($snippets)) {
+
+        if (!is_array($snippets)) {
             self::$active_list = $active_list;
             return;
         }
@@ -50,16 +51,25 @@ class Faw_Active_List_Builder
 
             // Validate snippet data.
             if (
-                ! is_array($snippet) ||
-                empty($snippet['slug'])
+                !is_array($snippet) ||
+                empty($snippet['slug']) ||
+                !isset($snippet['type'])
             ) {
                 continue;
             }
 
             $slug = $snippet['slug'];
+            $type = (int) $snippet['type'];
 
-            // Validate file path.
-            if (! Faw_File_Manager::validate_file_path($slug)) {
+            // Get the bucket name from the snippet type.
+            $bucket = Faw_Snippet_Types::get_type_string($type);
+
+            if ($bucket === null) {
+                continue;
+            }
+
+            // Validate file path using snippet slug and numeric type.
+            if (!Faw_File_Manager::validate_file_path($slug, $type)) {
                 error_log(
                     'FAW Snippet: Invalid file path for snippet ' . $slug
                 );
@@ -67,42 +77,17 @@ class Faw_Active_List_Builder
                 continue;
             }
 
-            // Decode stored conditions.
+            // Check snippet conditions.
             $conditions = $snippet['conditions'] ?? null;
 
-            // Check whether conditions match the current page.
-            if (! Faw_Condition_Resolver::resolve($conditions)) {
-                continue;
-            }
-
-            // Determine destination bucket.
-            $bucket = self::get_bucket((int) $snippet['type']);
-
-            if ($bucket === null) {
+            if (!Faw_Condition_Resolver::resolve($conditions)) {
                 continue;
             }
 
             // Add snippet to active list.
-            $active_list[$bucket][] = [
-                'slug'       => $slug,
-            ];
+            $active_list[$bucket][] = $slug;
         }
 
         self::$active_list = $active_list;
-    }
-
-
-    /**
-     * Get the active list bucket for a snippet type.
-     */
-    private static function get_bucket(int $type): ?string
-    {
-        return match ($type) {
-            Faw_Snippet_Types::PHP       => 'php',
-            Faw_Snippet_Types::JS        => 'js',
-            Faw_Snippet_Types::CSS       => 'css',
-            Faw_Snippet_Types::EMBED_PHP => 'embed_php',
-            default                     => null,
-        };
     }
 }
