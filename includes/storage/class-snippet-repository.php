@@ -13,22 +13,6 @@ class Faw_Snippet_Repository
     public static function init() {}
 
 
-    public static function insert_snippet(
-        string $name,
-        string $slug,
-        int $type = 1,
-        int $enabled = 1,
-        ?array $conditions = null
-    ) {
-        FAW_Database_Manager::database_insert_snippet(
-            $name,
-            $slug,
-            $type,
-            $enabled,
-            $conditions
-        );
-    }
-
     public static function get_all_enabled(): array
     {
         global $wpdb;

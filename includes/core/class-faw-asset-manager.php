@@ -18,7 +18,7 @@ class Faw_Asset_Manager
 
     public static function enqueue_assets(): void
     {
-        $active_list = Faw_Active_List_Builder::get_active_list();
+        $active_list = Faw_Active_List_Builder::build();
 
         // Enqueue JavaScript snippets.
         if (!empty($active_list['js']) && is_array($active_list['js'])) {

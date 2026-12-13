@@ -20,7 +20,7 @@ final class Faw_Snippet_Executor
         }
 
         // Check active list.
-        $active_list = Faw_Active_List_Builder::get_active_list();
+        $active_list = Faw_Active_List_Builder::build();
 
         if (!in_array($slug, $active_list['embed_php'] ?? [], true)) {
             return '';

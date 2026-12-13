@@ -1,93 +1,136 @@
 <?php
-
-if (!defined('ABSPATH')) {
+if (! defined('ABSPATH')) {
     exit;
 }
 
+
+require_once FAW_SNIPPET_PATH . 'includes/cache/class-faw-execution-plan-cache.php';
 require_once FAW_SNIPPET_PATH . 'includes/condition/class-faw-condition-resolver.php';
-require_once FAW_SNIPPET_PATH . 'includes/storage/registry.php';
-require_once FAW_SNIPPET_PATH . 'includes/storage/class-snippet-repository.php';
-require_once FAW_SNIPPET_PATH . 'includes/storage/class-faw-file-manager.php';
 
 
 class Faw_Active_List_Builder
 {
-    public static $active_list = null;
+    private const TYPE_BUCKETS = [
+        'php',
+        'js',
+        'css',
+        'embed_php',
+    ];
 
 
     /**
-     * Get the current active snippet list.
+     * Build the final active snippet list.
+     *
+     * @return array|WP_Error
      */
-    public static function get_active_list(): array
+    public static function build(): array|WP_Error
     {
-        if (self::$active_list === null) {
-            self::build_active_list();
+        /*
+         * 1. Retrieve the cached ordered execution plan.
+         */
+
+        $execution_plan = Faw_Execution_Plan_Cache::get_execution_plan();
+
+        if (is_wp_error($execution_plan)) {
+            return $execution_plan;
         }
 
-        return self::$active_list;
-    }
 
+        /*
+         * 2. Evaluate component conditions.
+         *
+         * Each component is evaluated only once.
+         */
 
-    /**
-     * Build the active snippet list for the current request.
-     */
-    public static function build_active_list(): void
-    {
-        $active_list = [
-            'php'       => [],
-            'js'        => [],
-            'css'       => [],
-            'embed_php' => [],
-        ];
+        $active_components = [];
 
-        $snippets = Faw_Snippet_Repository::get_all_enabled();
+        foreach ($execution_plan['component_ids'] as $component_id) {
 
-        if (!is_array($snippets)) {
-            self::$active_list = $active_list;
-            return;
+            $conditions = $execution_plan['component_conditions'][$component_id]
+                ?? null;
+
+            if (Faw_Condition_Resolver::resolve($conditions)) {
+                $active_components[$component_id] = true;
+            }
         }
 
-        foreach ($snippets as $snippet) {
 
-            // Validate snippet data.
-            if (
-                !is_array($snippet) ||
-                empty($snippet['slug']) ||
-                !isset($snippet['type'])
-            ) {
-                continue;
+        /*
+         * 3. Prepare the final active list.
+         */
+
+        $active_list = array_fill_keys(
+            self::TYPE_BUCKETS,
+            []
+        );
+
+
+        /*
+         * 4. Evaluate snippets in their predefined order.
+         */
+
+        foreach (self::TYPE_BUCKETS as $type) {
+
+            $bucket = $execution_plan[$type];
+
+            foreach ($bucket['order'] as $snippet_id) {
+
+                $snippet_id = (int) $snippet_id;
+
+                /*
+                 * 4A. Check component activation.
+                 */
+
+                $activated_by_component = false;
+
+                foreach (
+                    $bucket['snippet_components'][$snippet_id] ?? []
+                    as $component_id
+                ) {
+
+                    if (isset($active_components[$component_id])) {
+                        $activated_by_component = true;
+                        break;
+                    }
+                }
+
+
+                /*
+                 * 4B. Component activation takes priority.
+                 *
+                 * The snippet's own enabled status and conditions
+                 * are ignored when an active component contains it.
+                 */
+
+                if ($activated_by_component) {
+                    $active_list[$type][] = $snippet_id;
+                    continue;
+                }
+
+
+                /*
+                 * 4C. Check standalone eligibility.
+                 */
+
+                if (! isset($bucket['standalone_enabled'][$snippet_id])) {
+                    continue;
+                }
+
+
+                /*
+                 * 4D. Evaluate standalone snippet conditions.
+                 */
+
+                $conditions = $bucket['snippet_conditions'][$snippet_id]
+                    ?? null;
+
+                if (Faw_Condition_Resolver::resolve($conditions)) {
+                    $active_list[$type][] = $snippet_id;
+                }
             }
-
-            $slug = $snippet['slug'];
-            $type = (int) $snippet['type'];
-
-            // Get the bucket name from the snippet type.
-            $bucket = Faw_Snippet_Types::get_type_string($type);
-
-            if ($bucket === null) {
-                continue;
-            }
-
-            // Validate file path using snippet slug and numeric type.
-            if (!Faw_File_Manager::validate_file_path($slug, $type)) {
-                error_log(
-                    'FAW Snippet: Invalid file path for snippet ' . $slug
-                );
-
-                continue;
-            }
-
-            // Check snippet conditions.
-            $conditions = $snippet['conditions'] ?? null;
-
-            if (!Faw_Condition_Resolver::resolve($conditions)) {
-                continue;
-            }
-
-            // Add snippet to active list.
-            $active_list[$bucket][] = $slug;
         }
 
-        self::$active_list = $active_list;
+
+        return $active_list;
     }
 }

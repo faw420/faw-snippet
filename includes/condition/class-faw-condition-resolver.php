@@ -3,18 +3,22 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-
 require_once FAW_SNIPPET_PATH . 'includes/condition/class-faw-condition-validator.php';
 
 class Faw_Condition_Resolver
 {
     /**
-     * Resolve a condition configuration.
+     * Evaluate a condition configuration.
+     *
+     * @param mixed $raw_conditions Raw conditions from the database.
      */
-    public static function resolve($conditions): bool
+    public static function resolve($raw_conditions): bool
     {
-        $conditions = Faw_Condition_Validator::normalize_conditions($conditions);
+        $conditions = Faw_Condition_Validator::normalize_conditions(
+            $raw_conditions
+        );
 
+        // Invalid condition configurations must not activate.
         if ($conditions === false) {
             return false;
         }
@@ -22,7 +26,7 @@ class Faw_Condition_Resolver
         $include = $conditions['include'];
         $exclude = $conditions['exclude'];
 
-        // At least one include rule must match.
+        // At least one include rule must match, when include rules exist.
         if (
             $include !== [] &&
             ! self::matches_any_rule($include)
@@ -43,14 +47,20 @@ class Faw_Condition_Resolver
 
 
     /**
-     * Check whether at least one rule matches.
+     * Check whether at least one rule in a group matches.
      */
     private static function matches_any_rule(array $rules): bool
     {
         foreach ($rules as $key => $value) {
 
+            // Numeric keys contain standalone rules.
+            // Associative keys contain a rule and its parameters.
             $rule = is_int($key) ? $value : $key;
             $parameters = is_int($key) ? null : $value;
+
+            if (! is_string($rule)) {
+                continue;
+            }
 
             if (self::matches_rule($rule, $parameters)) {
                 return true;
@@ -83,10 +93,12 @@ class Faw_Condition_Resolver
             'post_type_archive' => self::matches_post_type_archive($value),
 
             // Specific post IDs.
-            'post_id' => self::matches_post_id($value),
+            'post_id' => is_array($value)
+                && self::matches_post_id($value),
 
             // Taxonomy archives.
-            'taxonomy' => self::matches_taxonomy($value),
+            'taxonomy' => is_array($value)
+                && self::matches_taxonomy($value),
 
             default => false,
         };
@@ -96,7 +108,7 @@ class Faw_Condition_Resolver
     /**
      * Check singular pages.
      *
-     * null = Any singular page.
+     * null  = Any singular page.
      * array = Specific post types.
      */
     private static function matches_singular($post_types): bool
@@ -109,14 +121,15 @@ class Faw_Condition_Resolver
             return true;
         }
 
-        return is_singular($post_types);
+        return is_array($post_types)
+            && is_singular($post_types);
     }
 
 
     /**
      * Check post type archives.
      *
-     * null = Any post type archive.
+     * null  = Any post type archive.
      * array = Specific post types.
      */
     private static function matches_post_type_archive($post_types): bool
@@ -125,7 +138,8 @@ class Faw_Condition_Resolver
             return is_post_type_archive();
         }
 
-        return is_post_type_archive($post_types);
+        return is_array($post_types)
+            && is_post_type_archive($post_types);
     }
 
 
@@ -152,15 +166,19 @@ class Faw_Condition_Resolver
      */
     private static function matches_taxonomy(array $value): bool
     {
-        $taxonomy = $value['taxonomy'];
+        $taxonomy = $value['taxonomy'] ?? null;
 
-        if (! taxonomy_exists($taxonomy)) {
+        if (
+            ! is_string($taxonomy) ||
+            $taxonomy === '' ||
+            ! taxonomy_exists($taxonomy)
+        ) {
             return false;
         }
 
         $term_ids = $value['term_ids'] ?? null;
 
-        // Empty term list means any term in this taxonomy.
+        // An empty term list means any term in this taxonomy.
         if ($term_ids === []) {
             $term_ids = null;
         }

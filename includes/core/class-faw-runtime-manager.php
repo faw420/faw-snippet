@@ -30,7 +30,7 @@ class Faw_Runtime_Manager
         ) {
             return;
         }
-        Faw_Active_List_Builder::get_active_list();
+        Faw_Active_List_Builder::build();
         Faw_Asset_Manager::init();
     }
 }
