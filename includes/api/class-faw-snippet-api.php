@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 }
 
 
-require_once FAW_SNIPPET_PATH . 'includes/storage/class-snippet-repository.php';
+require_once FAW_SNIPPET_PATH . 'includes/storage/class-faw-snippet-repository.php';
 
 
 class Faw_Snippet_API

@@ -6,6 +6,7 @@ if (! defined('ABSPATH')) {
 
 class Faw_Database_Manager
 {
+    private static array $snippet_id_cache = [];
     private const POSITION_STEP = 1000;
 
 
@@ -261,5 +262,122 @@ class Faw_Database_Manager
         );
 
         return $result !== false;
+    }
+
+
+    /**
+     * Retrieve snippet slugs for a list of IDs.
+     *
+     * Uses one query instead of querying each snippet individually.
+     *
+     * @return array<int, string>|WP_Error
+     */
+    public static function get_snippet_slugs(
+        array $snippet_ids,
+        int $type
+    ): array|WP_Error {
+
+        global $wpdb;
+
+        $snippet_ids = array_values(
+            array_unique(
+                array_filter(
+                    array_map('absint', $snippet_ids)
+                )
+            )
+        );
+
+        if ($snippet_ids === []) {
+            return [];
+        }
+
+        $table = Faw_Database_Schema::get_table_name();
+
+        $placeholders = implode(
+            ', ',
+            array_fill(0, count($snippet_ids), '%d')
+        );
+
+        $query = $wpdb->prepare(
+            "SELECT id, slug
+             FROM `{$table}`
+             WHERE type = %d
+             AND id IN ({$placeholders})",
+            array_merge([$type], $snippet_ids)
+        );
+
+        $rows = $wpdb->get_results($query, ARRAY_A);
+
+        if ($wpdb->last_error !== '') {
+            return new WP_Error(
+                'faw_snippet_lookup_failed',
+                'Could not retrieve snippet slugs.'
+            );
+        }
+
+        $snippets = [];
+
+        foreach ($rows ?? [] as $row) {
+            $snippets[(int) $row['id']] = $row['slug'];
+        }
+
+        return $snippets;
+    }
+
+
+    /**
+     * Get a snippet ID using its slug and type.
+     *
+     * Results are cached for the current request.
+     */
+    public static function get_snippet_id_by_slug(
+        string $slug,
+        int $type
+    ): ?int {
+
+        global $wpdb;
+
+        $slug = sanitize_title($slug);
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $cache_key = $type . ':' . $slug;
+
+        // Return cached result, including previous unsuccessful lookups.
+        if (array_key_exists($cache_key, self::$snippet_id_cache)) {
+            return self::$snippet_id_cache[$cache_key];
+        }
+
+        $table = Faw_Database_Schema::get_table_name();
+
+        $query = $wpdb->prepare(
+            "SELECT id
+            FROM `{$table}`
+            WHERE slug = %s
+            AND type = %d
+            LIMIT 1",
+            $slug,
+            $type
+        );
+
+        $snippet_id = $wpdb->get_var($query);
+
+        if ($wpdb->last_error !== '') {
+            error_log(
+                '[FAW Snippet] Could not resolve snippet ID: ' . $slug
+            );
+
+            return null;
+        }
+
+        self::$snippet_id_cache[$cache_key] = (
+            $snippet_id !== null
+            ? (int) $snippet_id
+            : null
+        );
+
+        return self::$snippet_id_cache[$cache_key];
     }
 }

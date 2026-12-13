@@ -4,12 +4,6 @@ if (! defined('ABSPATH')) {
 }
 
 
-function faw_console_log($data): void
-{
-    echo '<script>console.log(' . wp_json_encode($data) . ');</script>';
-}
-
-
 require_once FAW_SNIPPET_PATH . 'includes/core/class-faw-active-list-builder.php';
 require_once FAW_SNIPPET_PATH . 'includes/core/class-faw-asset-manager.php';
 
@@ -30,7 +24,8 @@ class Faw_Runtime_Manager
         ) {
             return;
         }
-        Faw_Active_List_Builder::build();
+        faw_console_log(Faw_Active_List_Builder::build());
+        Faw_Snippet_Executor::execute_active_php();
         Faw_Asset_Manager::init();
     }
 }

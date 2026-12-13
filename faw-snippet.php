@@ -28,8 +28,13 @@ define('FAW_SNIPPET_PATH', plugin_dir_path(__FILE__));
 define('FAW_SNIPPET_URL', plugin_dir_url(__FILE__));
 define('FAW_SNIPPET_BASENAME', plugin_basename(__FILE__));
 
+function faw_console_log($value)
+{
+    echo '<script>console.log(' . json_encode($value) . ');</script>';
+}
 
-require_once FAW_SNIPPET_PATH . 'includes/storage/class-database-schema.php';
+
+require_once FAW_SNIPPET_PATH . 'includes/storage/class-faw-database-schema.php';
 require_once FAW_SNIPPET_PATH . 'includes/storage/registry.php';
 require_once FAW_SNIPPET_PATH . 'includes/core/class-faw-runtime-manager.php';
 require_once FAW_SNIPPET_PATH . 'includes/admin/class-faw-admin.php';
