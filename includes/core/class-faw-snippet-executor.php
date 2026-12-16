@@ -43,7 +43,7 @@ final class Faw_Snippet_Executor
         }
 
         // Retrieve all slugs in one database query.
-        $snippets = Faw_Database_Manager::get_snippet_slugs(
+        $snippets = Faw_Snippet_Repository::get_snippet_slugs(
             $snippet_ids,
             Faw_Snippet_Types::PHP
         );
@@ -104,7 +104,7 @@ final class Faw_Snippet_Executor
         }
 
         // Resolve the shortcode slug to its database ID.
-        $snippet_id = Faw_Database_Manager::get_snippet_id_by_slug(
+        $snippet_id = Faw_Snippet_Repository::get_snippet_id_by_slug(
             $slug,
             Faw_Snippet_Types::EMBED_PHP
         );

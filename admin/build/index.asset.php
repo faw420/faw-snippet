@@ -2,8 +2,9 @@
 	'dependencies' => array(
 		'react-jsx-runtime',
 		'wp-api-fetch',
+		'wp-components',
 		'wp-dom-ready',
 		'wp-element'
 	),
-	'version' => '5c150d270f75803a3ac1'
+	'version' => '0801ce5590e0719f9b04'
 );

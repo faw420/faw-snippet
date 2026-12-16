@@ -1,9 +1,17 @@
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import Sidebar from './components/sidebar';
+
 
 function App() {
+    const menuItems = [
+	{ id: 'snippets', label: 'Snippets' },
+	{ id: 'components', label: 'Components' },
+	{ id: 'settings', label: 'Settings' },
+    ];
     const [snippets, setSnippets] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [currentPage, setCurrentPage] = useState('snippets');
 
     useEffect(() => {
         apiFetch({
@@ -34,6 +42,10 @@ function App() {
                     <p>Slug: {snippet.slug}</p>
                 </div>
             ))}
+            <Sidebar
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+            />
         </div>
     );
 }

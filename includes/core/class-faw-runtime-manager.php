@@ -24,7 +24,6 @@ class Faw_Runtime_Manager
         ) {
             return;
         }
-        faw_console_log(Faw_Active_List_Builder::build());
         Faw_Snippet_Executor::execute_active_php();
         Faw_Asset_Manager::init();
     }

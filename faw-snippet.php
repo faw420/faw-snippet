@@ -8,7 +8,7 @@
  * Author URI: https://madebyfaw.ir
  * Text Domain: faw-snippet
  * Domain Path: /languages
- * Requires at least: 6.4
+ * Requires at least: 6.6
  * Requires PHP: 8.0
  */
 

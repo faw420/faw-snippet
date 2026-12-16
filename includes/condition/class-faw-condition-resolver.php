@@ -61,7 +61,6 @@ class Faw_Condition_Resolver
             if (! is_string($rule)) {
                 continue;
             }
-
             if (self::matches_rule($rule, $parameters)) {
                 return true;
             }

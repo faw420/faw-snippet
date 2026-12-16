@@ -1,4 +1,3 @@
-
 <?php
 if (! defined('ABSPATH')) {
     exit;
@@ -66,7 +65,7 @@ class Faw_Asset_Manager
         }
 
         // Retrieve all slugs in one database query.
-        $snippets = Faw_Database_Manager::get_snippet_slugs(
+        $snippets = Faw_Snippet_Repository::get_snippet_slugs(
             $snippet_ids,
             $type
         );
