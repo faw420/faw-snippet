@@ -1,0 +1,75 @@
+.app-navbar {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+
+	height: 64px;
+	padding: 0 32px;
+
+	display: flex;
+	align-items: center;
+	gap: 32px;
+
+	background: #ffffff;
+	border-bottom: 1px solid #e8ebe6;
+}
+
+.navbar-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	white-space: nowrap;
+}
+
+.brand-logo {
+	width: 32px;
+	height: 32px;
+	display: grid;
+	place-items: center;
+
+	background: #76c457;
+	color: #202821;
+
+	border-radius: 8px;
+	font-weight: 800;
+}
+
+.navbar-links {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 100%;
+}
+
+.nav-link {
+	display: flex;
+	align-items: center;
+	height: 38px;
+	padding: 0 16px;
+
+	border-radius: 7px;
+	text-decoration: none;
+
+	color: #626b60;
+	font-size: 13px;
+	font-weight: 500;
+
+	transition: background 150ms ease, color 150ms ease;
+}
+
+.nav-link:hover {
+	background: #f3f5f1;
+	color: #202821;
+}
+
+.nav-link.active {
+	background: #edf6e9;
+	color: #2a7c13;
+	font-weight: 600;
+}
+
+.navbar-version {
+	margin-left: auto;
+	color: #909890;
+	font-size: 12px;
+}

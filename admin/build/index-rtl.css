@@ -1,0 +1,121 @@
+/*!*************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[2].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[2].use[2]!./admin/src/components/navbar.css ***!
+  \*************************************************************************************************************************************************************************************/
+.app-navbar {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+
+	height: 64px;
+	padding: 0 32px;
+
+	display: flex;
+	align-items: center;
+	gap: 32px;
+
+	background: #ffffff;
+	border-bottom: 1px solid #e8ebe6;
+}
+
+.navbar-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	white-space: nowrap;
+}
+
+.brand-logo {
+	width: 32px;
+	height: 32px;
+	display: grid;
+	place-items: center;
+
+	background: #76c457;
+	color: #202821;
+
+	border-radius: 8px;
+	font-weight: 800;
+}
+
+.navbar-links {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 100%;
+}
+
+.nav-link {
+	display: flex;
+	align-items: center;
+	height: 38px;
+	padding: 0 16px;
+
+	border-radius: 7px;
+	text-decoration: none;
+
+	color: #626b60;
+	font-size: 13px;
+	font-weight: 500;
+
+	transition: background 150ms ease, color 150ms ease;
+}
+
+.nav-link:hover {
+	background: #f3f5f1;
+	color: #202821;
+}
+
+.nav-link.active {
+	background: #edf6e9;
+	color: #2a7c13;
+	font-weight: 600;
+}
+
+.navbar-version {
+	margin-right: auto;
+	color: #909890;
+	font-size: 12px;
+}
+/*!****************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[2].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[2].use[2]!./admin/src/components/list_item.css ***!
+  \****************************************************************************************************************************************************************************************/
+.item-wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item-title-wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item-title::before {
+    content: '\2022';
+    margin: 0 0.2em; 
+}
+
+.item-title::after {
+    content: '-';
+    margin: 0 0.2em;
+}
+
+.card-body.css-oztug0 {
+    padding: 0;
+}
+
+.edit-button {
+    padding: 0 16px;
+}
+
+.card {
+    padding: 8px 16px;
+    margin: 0;
+    min-width: 400px;
+    width: 75%;
+    max-width: 100%;
+}
+

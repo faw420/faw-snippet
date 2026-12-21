@@ -52,5 +52,13 @@ class Faw_Admin
             $asset['version'],
             true
         );
+        wp_enqueue_style(
+            'faw-snippet-admin',
+            plugins_url('admin/build/index.css', FAW_SNIPPET_FILE),
+            array(),
+            filemtime(
+                plugin_dir_path(FAW_SNIPPET_FILE) . 'admin/build/index.css'
+            )
+        );
     }
 }

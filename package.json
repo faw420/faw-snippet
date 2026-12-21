@@ -1,4 +1,3 @@
-
 {
   "name": "faw-snippet",
   "version": "1.0.0",
@@ -12,15 +11,17 @@
     "url": "https://github.com/faw420/faw-snippet.git"
   },
   "scripts": {
-      "start": "wp-scripts start admin/src/index.js --output-path=admin/build",
-      "build": "wp-scripts build admin/src/index.js --output-path=admin/build"
+    "start": "wp-scripts start admin/src/index.js --output-path=admin/build",
+    "build": "wp-scripts build admin/src/index.js --output-path=admin/build"
   },
   "devDependencies": {
     "@wordpress/scripts": "^30.0.0"
   },
   "dependencies": {
-    "@wordpress/components": "*",
+    "@wordpress/components": "^45.2.0",
     "@wordpress/dom-ready": "*",
-    "@wordpress/element": "*"
+    "@wordpress/element": "*",
+    "@wordpress/icons": "^21.2.0",
+    "react-router-dom": "^7.18.8"
   }
 }

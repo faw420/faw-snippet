@@ -1,53 +1,53 @@
-import { useEffect, useState } from '@wordpress/element';
-import apiFetch from '@wordpress/api-fetch';
-import Sidebar from './components/sidebar';
+import {
+	HashRouter,
+	Routes,
+	Route,
+	Navigate
+} from 'react-router';
+
+import AdminLayout from './components/admin_layout';
+
+import SnippetsList from './pages/snippet/snippets_list';
+import SnippetEdit from './pages/snippet/snippet_edit';
+import ComponentsList from './pages/component/components_list';
+import ComponentEdit from './pages/component/component_edit';
+import Settings from './pages/settings';
 
 
 function App() {
-    const menuItems = [
-	{ id: 'snippets', label: 'Snippets' },
-	{ id: 'components', label: 'Components' },
-	{ id: 'settings', label: 'Settings' },
-    ];
-    const [snippets, setSnippets] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [currentPage, setCurrentPage] = useState('snippets');
+	return (
+		<HashRouter>
+			<Routes>
+				<Route element={<AdminLayout />}>
+					{/* Default page */}
+					<Route index element={
+						<Navigate to="/snippets" replace />
+					} />
 
-    useEffect(() => {
-        apiFetch({
-            path: '/faw-snippet/v1/snippets',
-        })
-            .then((data) => {
-                setSnippets(data);
-            })
-            .catch((error) => {
-                console.error('Failed to load snippets:', error);
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    }, []);
+					{/* Snippets */}
+					<Route path="snippets">
+						<Route index element={<SnippetsList />} />
+						<Route
+							path=":snippetId/edit"
+							element={<SnippetEdit />}
+						/>
+					</Route>
 
-    if (loading) {
-        return <p>Loading snippets...</p>;
-    }
+					{/* Components */}
+					<Route path="components">
+						<Route index element={<ComponentsList />} />
+						<Route
+							path=":componentId/edit"
+							element={<ComponentEdit />}
+						/>
+					</Route>
 
-    return (
-        <div>
-            <h1>FAW Snippet</h1>
-
-            {snippets.map((snippet) => (
-                <div key={snippet.id}>
-                    <h3>{snippet.name}</h3>
-                    <p>Slug: {snippet.slug}</p>
-                </div>
-            ))}
-            <Sidebar
-                currentPage={currentPage}
-                setCurrentPage={setCurrentPage}
-            />
-        </div>
-    );
+					{/* Settings */}
+					<Route path="settings" element={<Settings />} />
+				</Route>
+			</Routes>
+		</HashRouter>
+	);
 }
 
 export default App;

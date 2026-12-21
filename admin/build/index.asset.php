@@ -1,10 +1,11 @@
 <?php return array(
 	'dependencies' => array(
+		'react',
 		'react-jsx-runtime',
 		'wp-api-fetch',
 		'wp-components',
 		'wp-dom-ready',
 		'wp-element'
 	),
-	'version' => '0801ce5590e0719f9b04'
+	'version' => 'd77225ae2008b3cf9089'
 );
